@@ -1,0 +1,334 @@
+<title>Журнал деканату</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#17375E; --blue:#2F6FB3; --pale:#EEF3F9; --amber:#E8A33D; --red:#C8402F;
+  --ink:#1B2733; --muted:#5B6B7B; --line:#D5DEE8; --paper:#FFFFFF; --bg:#F6F8FB;
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:1180px;margin:0 auto;padding-block:0 32px}
+/* top bar */
+.top{background:var(--navy);color:#fff;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px}
+.top .in{max-width:1180px;margin:0 auto;width:100%;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;cursor:pointer;background:none;border:0;color:#fff;padding:0}
+.logo svg{width:26px;height:26px}
+.sp{flex:1}
+.user{font-size:13px;opacity:.9;display:flex;align-items:center;gap:8px}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:12px}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.tbtn:hover{background:rgba(255,255,255,.12)}
+.tbtn svg{width:16px;height:16px}
+/* breadcrumbs */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);padding:12px 0 4px}
+.crumbs button{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.crumbs span.cur{color:var(--ink);font-weight:600}
+.crumbs i{font-style:normal;opacity:.6}
+h1{font-size:22px;margin:6px 0 2px;line-height:1.25;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px}
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+/* login */
+.login{max-width:420px;margin:40px auto}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;min-height:40px}
+.field input:focus,.field select:focus,.cell:focus,.search:focus{outline:2px solid var(--blue);outline-offset:1px}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:40px}
+.btn:hover{background:#0f2b4d}
+.btn.sec{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.sec:hover{background:var(--pale)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.toolbar .btn{padding:8px 12px}
+/* home */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field .seg{align-self:flex-start}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:8px 14px;cursor:pointer;min-height:40px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+.tile{display:flex;gap:16px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;transition:box-shadow .15s,transform .15s,border-color .15s}
+.tile:hover{box-shadow:0 6px 18px rgba(23,55,94,.14);transform:translateY(-1px);border-color:var(--blue)}
+.tile svg{width:56px;height:56px;flex:none}
+.tile b{display:block;font-size:17px}
+.tile span{color:var(--muted);font-size:14px}
+.num{font-feature-settings:'tnum'}
+/* journal */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.search{border:1px solid var(--line);border-radius:8px;padding:8px 10px 8px 34px;min-height:40px;width:170px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235B6B7B' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/></svg>") no-repeat 10px center}
+.status{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.dot.warn{background:var(--amber)} .dot.err{background:var(--red)}
+.tablewrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1.5px solid var(--navy);white-space:nowrap;position:sticky;top:0;background:#fff}
+th button{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;display:inline-flex;gap:4px;align-items:center}
+th button:hover{color:var(--navy)}
+td{padding:4px 10px;border-bottom:1px solid #E7EDF3;white-space:nowrap}
+tr.err td{background:#FDF3F1}
+td.r,th.r{text-align:right}
+.cell{width:64px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:5px 4px;background:#fff;box-shadow:inset 0 1px 0 rgba(0,0,0,.04);cursor:text;transition:border-color .12s,box-shadow .12s}
+.cell:hover{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,179,.12)}
+.cell.bad{border-color:var(--red);background:#FFF6F4;color:var(--red)}
+.cell.empty{background:#FFFBEF;border-style:dashed;border-color:var(--amber)}
+.hint{font-size:12px;color:var(--red);display:block;min-height:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--pale);color:var(--navy)}
+.pill.debt{background:#FBE4E0;color:var(--red)}
+.pill.none{background:#FFF1D9;color:#8a5a0a}
+.spark{vertical-align:middle}
+.hist{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+.hbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;background:none;border:0;cursor:pointer;height:100%;padding:0}
+.hbar .b{width:100%;background:var(--blue);border-radius:3px 3px 0 0;transition:height .25s,background .2s;min-height:2px}
+.hbar.low .b{background:var(--red)}
+.hbar[aria-pressed=true] .b{outline:2px solid var(--navy);outline-offset:1px}
+.hbar:hover .b{filter:brightness(1.12)}
+.hbar .v{font-size:12px;font-weight:600}
+.hbar .l{font-size:11px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--pale);color:var(--navy);border-radius:99px;padding:3px 10px;font-size:12px;border:0;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{font-size:22px;display:block;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+.tip{border-left:3px solid var(--amber);background:#FFF9EC;padding:8px 10px;font-size:13px;border-radius:0 8px 8px 0;margin-top:12px}
+/* report */
+.rep{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.range{width:100%;accent-color:var(--blue)}
+.radio{display:flex;gap:8px;align-items:center;padding:6px 0}
+.multiples{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini{border-top:1px solid var(--line);padding-top:6px}
+.mini b{font-size:12px;display:block}
+.mini svg{width:100%;height:auto;display:block}
+/* help + toast */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(340px,92vw);background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(23,55,94,.15);padding:18px;transform:translateX(105%);transition:transform .2s;z-index:30;overflow:auto}
+.drawer.open{transform:none}
+.drawer h3{margin:0 0 8px}
+.drawer li{margin-bottom:8px;font-size:14px}
+kbd{background:var(--pale);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:12px var(--font)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:40;display:flex;gap:8px;align-items:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){.layout>*,.rep>*{min-width:0}.toolbar .sp{display:none}.top .in{flex-wrap:wrap}.user span:last-child{display:none}.search{width:100%}.layout,.rep{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.multiples{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="top"><div class="in">
+  <button class="logo" id="logo" aria-label="На головну"><svg viewBox="0 0 32 32" fill="none"><rect x="3" y="4" width="26" height="24" rx="4" fill="#fff" opacity=".12"/><path d="M8 22V10l8-4 8 4v12" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 22v-6h8v6" stroke="#E8A33D" stroke-width="2"/></svg>Журнал деканату</button>
+  <span class="sp"></span>
+  <div class="user" id="userbox" hidden><span class="avatar">НК</span><span>Наталія Коваленко · методист</span></div>
+  <button class="tbtn" id="helpbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Допомога</button>
+  <button class="tbtn" id="logout" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Вийти</button>
+</div></div>
+
+<div class="app" id="app"></div>
+
+<aside class="drawer" id="drawer" aria-label="Довідка"><button class="btn sec" id="closehelp" style="float:right">Закрити</button><div id="helpbody"></div></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+/* ---------- icons ---------- */
+const IC={
+ enter:`<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="10" width="40" height="44" rx="5" fill="#EEF3F9" stroke="#17375E" stroke-width="2.5"/><path d="M6 24h40M6 38h40M20 10v44" stroke="#2F6FB3" stroke-width="2"/><path d="M40 52l3-10 15-15 7 7-15 15z" fill="#E8A33D" stroke="#17375E" stroke-width="2.5" stroke-linejoin="round"/><path d="M43 42l7 7" stroke="#17375E" stroke-width="2.5"/></svg>`,
+ report:`<svg viewBox="0 0 64 64" fill="none"><path d="M14 6h26l12 12v40H14z" fill="#EEF3F9" stroke="#17375E" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 6v12h12" stroke="#17375E" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="38" width="6" height="12" fill="#2F6FB3"/><rect x="31" y="30" width="6" height="20" fill="#17375E"/><rect x="41" y="42" width="6" height="8" fill="#E8A33D"/></svg>`,
+ save:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>`,
+ undo:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>`,
+ check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>`,
+ dl:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>`
+};
+/* ---------- data ---------- */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NAMES=['Андрієнко Олена','Бондар Максим','Волошин Ігор','Гаврилюк Софія','Гнатюк Артем','Дорошенко Каріна','Єрмоленко Денис','Жуковська Анна','Зінченко Павло','Іваненко Марія','Кравчук Олег','Литвин Юлія','Мельник Роман','Назаренко Вікторія','Олійник Тимур','Петренко Діана','Руденко Богдан','Савчук Аліна','Ткаченко Назар','Устименко Ліза','Федоренко Влад','Хоменко Ірина','Шевчук Дмитро','Яковенко Оксана'];
+const SUBJ=['Бази даних','Людино-машинна взаємодія','Теорія ймовірностей і мат. статистика','Програмування мовою Python'];
+const SHORT=['БД','ЛМВ','ТІтМС','Python'];
+const GROUPS=['ПЗПІ-25-5','ПЗПІ-25-6','ПЗПІ-25-7'];
+function genSubject(si){const r=rng(100+si*17);return NAMES.map((n,i)=>{let c=Math.round(36+r()*24), e=Math.round(20+r()*20); if(r()<.05){c=Math.round(14+r()*20);e=Math.round(6+r()*14)} return {cur:Math.min(60,c),exam:Math.min(40,e)}})}
+const OTHER=[0,1,2,3].map(genSubject);
+const r0=rng(7);
+const students=NAMES.map((n,i)=>{const o=OTHER[0][i];const emp=i>=18;return{id:i,name:n,cur:emp?null:o.cur,exam:emp?null:o.exam,h:[Math.round(58+r0()*34),Math.round(55+r0()*36)]}});
+// 3 students with debt in BД
+students[3].cur=22;students[3].exam=14;students[9].cur=30;students[9].exam=17;students[14].cur=18;students[14].exam=12;
+let saved=JSON.parse(JSON.stringify(students.map(s=>({cur:s.cur,exam:s.exam}))));
+const S={screen:'login',group:'ПЗПІ-25-6',sem:3,subj:0,q:'',mode:'all',bin:null,sort:{k:'id',d:1},savedAt:null,rep:{mode:'debt',th:60,group:'ПЗПІ-25-6',subj:0}};
+const total=s=>(s.cur==null||s.exam==null)?null:s.cur+s.exam;
+const ects=t=>t==null?'—':t>=90?'A':t>=82?'B':t>=74?'C':t>=64?'D':t>=60?'E':t>=35?'FX':'F';
+const stat=t=>t==null?'none':t>=60?'ok':'debt';
+const bins=[[0,59,'<60'],[60,69,'60–69'],[70,79,'70–79'],[80,89,'80–89'],[90,100,'90–100']];
+const binOf=t=>bins.findIndex(b=>t>=b[0]&&t<=b[1]);
+const valid=(v,max)=>v===''||v==null||(/^\d{1,3}$/.test(String(v))&&+v<=max);
+function errors(){const e={};students.forEach(s=>{if(s._cur!==undefined&&!valid(s._cur,60))e[s.id+'c']=1;if(s._exam!==undefined&&!valid(s._exam,40))e[s.id+'e']=1});return e}
+function dirtyCount(){let n=0;students.forEach((s,i)=>{if(s.cur!==saved[i].cur||s.exam!==saved[i].exam)n++});return n}
+/* ---------- helpers ---------- */
+function toast(msg){const t=$('#toast');t.innerHTML=IC.check+'<span>'+msg+'</span>';t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+function crumbs(items){return '<nav class="crumbs" aria-label="Навігаційний ланцюжок">'+items.map((it,i)=>i===items.length-1?'<span class="cur" aria-current="page">'+it[0]+'</span>':'<button data-go="'+it[1]+'">'+it[0]+'</button><i>›</i>').join('')+'</nav>'}
+function spark(vals,w=62,h=20){const mn=Math.min(...vals,50),mx=Math.max(...vals,100);const pts=vals.map((v,i)=>[2+i*(w-4)/(vals.length-1),h-2-(v-mn)/(mx-mn)*(h-4)]);const last=pts[pts.length-1];const drop=vals[vals.length-1]<vals[vals.length-2]-8;return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="Тренд: ${vals.join(', ')}"><polyline fill="none" stroke="#5B6B7B" stroke-width="1.4" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="${drop?'#C8402F':'#2F6FB3'}"/></svg>`}
+function histSVG(vals){const c=bins.map(b=>vals.filter(v=>v!=null&&v>=b[0]&&v<=b[1]).length);const m=Math.max(...c,1);return `<svg viewBox="0 0 100 52">${c.map((n,i)=>`<rect x="${i*20+2}" y="${44-n/m*36}" width="16" height="${n/m*36}" fill="${i===0?'#C8402F':'#2F6FB3'}"/><text x="${i*20+10}" y="${40-n/m*36}" font-size="7" text-anchor="middle" fill="#1B2733">${n||''}</text>`).join('')}<path d="M0 44.5H100" stroke="#D5DEE8" stroke-width=".6"/>${bins.map((b,i)=>`<text x="${i*20+10}" y="51" font-size="5.5" text-anchor="middle" fill="#5B6B7B">${b[2]}</text>`).join('')}</svg>`}
+/* ---------- screens ---------- */
+function render(){
+  $('#userbox').hidden=$('#logout').hidden=S.screen==='login';
+  const app=$('#app');
+  if(S.screen==='login')app.innerHTML=Login();
+  else if(S.screen==='home')app.innerHTML=Home();
+  else if(S.screen==='journal')app.innerHTML=Journal();
+  else app.innerHTML=Report();
+  bind();
+  if(S.screen==='journal'){fillTable();updateDerived()}
+  if(S.screen==='report')fillReport();
+  $('#helpbody').innerHTML=Help();
+}
+function Login(){return `<div class="login card"><h1>Вхід до журналу</h1><p class="sub">Облік успішності студентів · Деканат факультету комп’ютерних наук</p>
+<form id="lf"><div class="field"><label for="lg">Логін</label><input id="lg" value="n.kovalenko" autocomplete="username"></div>
+<div class="field"><label for="pw">Пароль</label><input id="pw" type="password" value="demo1234" autocomplete="current-password"></div>
+<button class="btn" type="submit">Увійти</button></form>
+<div class="tip">Це демонстраційний прототип: для входу достатньо натиснути «Увійти».</div></div>`}
+function Home(){
+  return crumbs([['Головна']])+`<h1>Доброго дня, Наталіє</h1><p class="sub">Оберіть групу, семестр і дисципліну, а потім дію. Останній вибір пам’ятається.</p>
+<div class="card"><h2>1. Контекст роботи</h2><div class="steps">
+<div class="field"><label for="g">Група</label><select id="g">${GROUPS.map(g=>`<option ${g===S.group?'selected':''}>${g}</option>`).join('')}</select></div>
+<div class="field"><label>Семестр</label><div class="seg" role="group" aria-label="Семестр">${[1,2,3,4].map(n=>`<button data-sem="${n}" aria-pressed="${n===S.sem}">${n}</button>`).join('')}</div></div>
+<div class="field"><label for="d">Дисципліна</label><select id="d">${SUBJ.map((s,i)=>`<option value="${i}" ${i===S.subj?'selected':''}>${s}</option>`).join('')}</select></div></div></div>
+<div class="tiles"><button class="tile" data-go="journal">${IC.enter}<div><b>Внести оцінки</b><span>Відомість: ${S.group} · семестр ${S.sem} · ${SHORT[S.subj]}</span></div></button>
+<button class="tile" data-go="report">${IC.report}<div><b>Сформувати звіт</b><span>Борги, відмінники, розподіл балів за критеріями</span></div></button></div>`}
+function Journal(){
+  return crumbs([['Головна','home'],[S.group,'home'],['Семестр '+S.sem,'home'],[SUBJ[S.subj]]])+
+`<h1>Відомість: ${SUBJ[S.subj]}</h1><p class="sub">${S.group} · семестр ${S.sem} · поточний контроль (0–60) + екзамен (0–40)</p>
+<div class="layout"><div>
+<div class="toolbar"><input class="search" id="q" placeholder="Пошук студента…" aria-label="Пошук студента" value="${S.q}">
+<div class="seg" role="group" aria-label="Фільтр">${[['all','Усі'],['debt','Борги'],['none','Без оцінок']].map(f=>`<button data-mode="${f[0]}" aria-pressed="${S.mode===f[0]}">${f[1]} <span class="num" id="cnt-${f[0]}"></span></button>`).join('')}</div>
+<span class="sp" style="flex:1"></span>
+<button class="btn sec" id="undo" title="Скасувати незбережені зміни">${IC.undo}Скасувати</button>
+<button class="btn" id="save" title="Зберегти оцінки (Ctrl+S)">${IC.save}Зберегти</button></div>
+<div class="status" id="st" style="margin-bottom:8px;min-height:20px"></div>
+<div class="tablewrap"><table><thead><tr><th>№</th>
+<th><button data-sort="name">Студент <span id="s-name"></span></button></th><th>Тренд</th>
+<th class="r"><button data-sort="cur">Поточний <span id="s-cur"></span></button></th><th class="r"><button data-sort="exam">Екзамен <span id="s-exam"></span></button></th>
+<th class="r"><button data-sort="tot">Сума <span id="s-tot"></span></button></th><th>ECTS</th><th>Статус</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="sub" style="margin-top:8px" id="empty" hidden>Нічого не знайдено. Змініть пошук або фільтр.</p></div>
+<aside>
+<div class="kpis"><div class="kpi"><b class="num" id="k1">0</b><span>Зараховано</span></div><div class="kpi"><b class="num" id="k2" style="color:var(--red)">0</b><span>Борги</span></div><div class="kpi"><b class="num" id="k3">0</b><span>Без оцінок</span></div><div class="kpi"><b class="num" id="k4">0</b><span>Середня сума</span></div></div>
+<div class="card"><h2>Розподіл сум балів</h2><div class="hist" id="hist"></div><div class="chips" id="hchips"></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Натисніть стовпчик, щоб показати студентів цього діапазону.</p></div>
+<div class="tip"><b>Підказка.</b> <kbd>Enter</kbd> переходить до наступного студента, <kbd>/</kbd> — до пошуку.</div>
+</aside></div>`}
+function Report(){
+  return crumbs([['Головна','home'],['Звіти']])+`<h1>Звіт про успішність</h1><p class="sub">Налаштуйте критерій, і таблиця оновиться одразу.</p>
+<div class="rep"><div class="card"><h2>Критерії</h2>
+<div class="field"><label for="rg">Група</label><select id="rg">${GROUPS.map(g=>`<option ${g===S.rep.group?'selected':''}>${g}</option>`).join('')}</select></div>
+<div class="field"><label for="rs">Дисципліна</label><select id="rs">${SUBJ.map((s,i)=>`<option value="${i}" ${i===S.rep.subj?'selected':''}>${s}</option>`).join('')}</select></div>
+<div class="field"><label>Показати</label>
+<label class="radio"><input type="radio" name="rm" value="debt" ${S.rep.mode==='debt'?'checked':''}> Студентів із сумою нижче порогу</label>
+<label class="radio"><input type="radio" name="rm" value="top" ${S.rep.mode==='top'?'checked':''}> Студентів із сумою від порогу</label></div>
+<div class="field"><label for="th">Поріг: <b id="thv" class="num">${S.rep.th}</b> балів (потягніть повзунок)</label><input class="range" id="th" type="range" min="0" max="100" value="${S.rep.th}"></div>
+<button class="btn" id="mk">${IC.report}Сформувати звіт</button></div>
+<div><div class="kpis" style="grid-template-columns:repeat(4,1fr)"><div class="kpi"><b class="num" id="rk1"></b><span>У вибірці</span></div><div class="kpi"><b class="num" id="rk2"></b><span>Усього в групі</span></div><div class="kpi"><b class="num" id="rk3"></b><span>Середня сума</span></div><div class="kpi"><b class="num" id="rk4"></b><span>Частка, %</span></div></div>
+<div class="tablewrap"><table><thead><tr><th>№</th><th>Студент</th><th class="r">Поточний</th><th class="r">Екзамен</th><th class="r">Сума</th><th>ECTS</th></tr></thead><tbody id="rtb"></tbody></table></div>
+<div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" data-exp="PDF">${IC.dl}Експорт у PDF</button><button class="btn sec" data-exp="Excel">${IC.dl}Експорт в Excel</button></div>
+<div class="card" style="margin-top:14px"><h2>Розподіл балів за дисциплінами</h2><div class="multiples" id="mult"></div></div></div></div>`}
+function Help(){
+  const m={login:['Вхід','Введіть логін і пароль, потім натисніть «Увійти».'],home:['Головна','Оберіть групу, семестр і дисципліну. Далі натисніть «Внести оцінки» або «Сформувати звіт».'],journal:['Відомість','Введіть бали в клітинки: поточний 0–60, екзамен 0–40. Сума й ECTS рахуються автоматично. Незбережені зміни можна скасувати.'],report:['Звіт','Оберіть критерій і потягніть повзунок порогу: таблиця оновлюється одразу.']}[S.screen];
+  return `<h3>Допомога: ${m[0]}</h3><p>${m[1]}</p><ul><li><kbd>Enter</kbd> — наступний рядок</li><li><kbd>Ctrl</kbd>+<kbd>S</kbd> — зберегти</li><li><kbd>/</kbd> — перейти до пошуку</li><li>Клітинка з жовтою рамкою — оцінку ще не внесено</li><li>Червона клітинка — значення поза допустимим діапазоном; кнопка «Зберегти» тимчасово недоступна</li></ul>`}
+/* ---------- journal logic ---------- */
+function visible(){let r=students.filter(s=>{const t=total(s);if(S.q&&!s.name.toLowerCase().includes(S.q.toLowerCase()))return false;if(S.mode==='debt'&&stat(t)!=='debt')return false;if(S.mode==='none'&&t!=null)return false;if(S.bin!=null&&(t==null||binOf(t)!==S.bin))return false;return true});
+  const k=S.sort.k,d=S.sort.d;r.sort((a,b)=>{const va=k==='name'?a.name:k==='tot'?(total(a)??-1):k==='id'?a.id:(a[k]??-1);const vb=k==='name'?b.name:k==='tot'?(total(b)??-1):k==='id'?b.id:(b[k]??-1);return (va>vb?1:va<vb?-1:0)*d});return r}
+function fillTable(){
+  const rows=visible();
+  $('#tb').innerHTML=rows.map(s=>{const t=total(s);const idx=s.id;
+   return `<tr data-id="${s.id}"><td class="num" style="color:var(--muted)">${s.id+1}</td><td>${s.name}</td><td>${spark([s.h[0],s.h[1],t??s.h[1]])}</td>
+   <td class="r"><input class="cell ${s.cur==null?'empty':''}" data-f="cur" inputmode="numeric" maxlength="3" value="${s.cur??''}" aria-label="Поточний контроль, ${s.name}" placeholder="0–60"></td>
+   <td class="r"><input class="cell ${s.exam==null?'empty':''}" data-f="exam" inputmode="numeric" maxlength="3" value="${s.exam??''}" aria-label="Екзамен, ${s.name}" placeholder="0–40"></td>
+   <td class="r num" data-o="t"></td><td data-o="e"></td><td data-o="s"></td></tr>`}).join('');
+  $('#empty').hidden=rows.length>0;
+  ['name','cur','exam','tot'].forEach(k=>{const el=$('#s-'+k);if(el)el.textContent=S.sort.k===k?(S.sort.d>0?'▲':'▼'):''});
+  $$('#tb tr').forEach(tr=>rowOut(tr));
+}
+function rowOut(tr){const s=students[+tr.dataset.id];const t=total(s);tr.querySelector('[data-o=t]').textContent=t??'—';tr.querySelector('[data-o=e]').textContent=ects(t);
+  const st=stat(t);tr.querySelector('[data-o=s]').innerHTML=`<span class="pill ${st}">${st==='ok'?'Зараховано':st==='debt'?'Борг':'Не внесено'}</span>`}
+function updateDerived(){
+  const all=students.map(total);const ok=all.filter(t=>t!=null&&t>=60).length,debt=all.filter(t=>t!=null&&t<60).length,none=all.filter(t=>t==null).length;
+  const filled=all.filter(t=>t!=null);const avg=filled.length?Math.round(filled.reduce((a,b)=>a+b,0)/filled.length):'—';
+  $('#k1').textContent=ok;$('#k2').textContent=debt;$('#k3').textContent=none;$('#k4').textContent=avg;
+  $('#cnt-all').textContent=students.length;$('#cnt-debt').textContent=debt;$('#cnt-none').textContent=none;
+  const c=bins.map(b=>all.filter(v=>v!=null&&v>=b[0]&&v<=b[1]).length);const m=Math.max(...c,1);
+  $('#hist').innerHTML=bins.map((b,i)=>`<button class="hbar ${i===0?'low':''}" data-bin="${i}" aria-pressed="${S.bin===i}" aria-label="${b[2]}: ${c[i]} студентів"><span class="v num">${c[i]}</span><span class="b" style="height:${c[i]/m*78}px"></span><span class="l">${b[2]}</span></button>`).join('');
+  $('#hchips').innerHTML=S.bin!=null?`<button class="chip" data-clearbin>Діапазон ${bins[S.bin][2]} ✕</button>`:'';
+  const er=errors();const ne=Object.keys(er).length;const dc=dirtyCount();
+  $('#save').disabled=ne>0||dc===0;$('#undo').disabled=dc===0&&ne===0;
+  const st=$('#st');
+  if(ne)st.innerHTML=`<span class="dot err"></span>Виправте значення поза діапазоном (${ne})`;
+  else if(dc)st.innerHTML=`<span class="dot warn"></span>Не збережено: ${dc}`;
+  else st.innerHTML=`<span class="dot"></span>${S.savedAt?'Збережено о '+S.savedAt:'Усі зміни збережено'}`;
+  $$('#tb tr').forEach(tr=>{const s=students[+tr.dataset.id];tr.classList.toggle('err',!!(er[s.id+'c']||er[s.id+'e']))});
+}
+function onCell(inp){
+  const tr=inp.closest('tr');const s=students[+tr.dataset.id];const f=inp.dataset.f;const max=f==='cur'?60:40;
+  inp.value=inp.value.replace(/\D/g,'');const v=inp.value;
+  const ok=valid(v,max);inp.classList.toggle('bad',!ok);inp.classList.remove('empty');
+  if(ok){s[f]=v===''?null:+v;delete s['_'+f]}else{s['_'+f]=v}
+  inp.title=ok?'':`Допустимі значення: 0–${max}`;
+  rowOut(tr);updateDerived();
+}
+/* ---------- report logic ---------- */
+function repData(){const g=S.rep.group,si=S.rep.subj;const base=OTHER[si].map((o,i)=>({id:i,name:NAMES[i],cur:o.cur,exam:o.exam}));
+  if(si===0&&g==='ПЗПІ-25-6')base.forEach((b,i)=>{b.cur=saved[i].cur;b.exam=saved[i].exam});
+  if(g!=='ПЗПІ-25-6'){const sh=g==='ПЗПІ-25-5'?5:11;return base.map((b,i)=>({...b,name:NAMES[(i+sh)%24],cur:Math.min(60,Math.max(8,b.cur+((i*7+sh)%9)-4)),exam:Math.min(40,Math.max(4,b.exam+((i*5+sh)%7)-3))}))}
+  return base}
+function fillReport(){
+  const d=repData();const th=S.rep.th;const sel=d.filter(s=>{const t=total(s);if(t==null)return false;return S.rep.mode==='debt'?t<th:t>=th});
+  $('#rtb').innerHTML=sel.map((s,i)=>{const t=total(s);return `<tr><td class="num" style="color:var(--muted)">${i+1}</td><td>${s.name}</td><td class="r num">${s.cur}</td><td class="r num">${s.exam}</td><td class="r num"><b>${t}</b></td><td>${ects(t)}</td></tr>`}).join('')||'<tr><td colspan="6" style="padding:18px;color:var(--muted)">За цим критерієм студентів немає.</td></tr>';
+  const fl=d.filter(s=>total(s)!=null);const avg=sel.length?Math.round(sel.reduce((a,s)=>a+total(s),0)/sel.length):'—';
+  $('#rk1').textContent=sel.length;$('#rk2').textContent=fl.length;$('#rk3').textContent=avg;$('#rk4').textContent=fl.length?Math.round(sel.length/fl.length*100):0;
+  $('#mult').innerHTML=SUBJ.map((n,i)=>{const dd=OTHER[i].map(o=>o.cur+o.exam);return `<div class="mini"><b>${SHORT[i]}</b>${histSVG(dd)}</div>`}).join('');
+}
+/* ---------- bindings ---------- */
+function go(s){S.screen=s;render();window.scrollTo(0,0)}
+function bind(){
+  const lf=$('#lf');if(lf)lf.onsubmit=e=>{e.preventDefault();go('home');toast('Вхід виконано')};
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $$('[data-sem]').forEach(b=>b.onclick=()=>{S.sem=+b.dataset.sem;render()});
+  const g=$('#g');if(g)g.onchange=()=>{S.group=g.value;render()};
+  const d=$('#d');if(d)d.onchange=()=>{S.subj=+d.value;render()};
+  if(S.screen==='journal'){
+    $('#q').oninput=e=>{S.q=e.target.value;fillTable()};
+    $$('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillTable()});
+    $$('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:1};fillTable()});
+    $('#tb').addEventListener('input',e=>{if(e.target.classList.contains('cell'))onCell(e.target)});
+    $('#tb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('cell')){e.preventDefault();const tr=e.target.closest('tr').nextElementSibling;const f=e.target.dataset.f;if(tr){const n=tr.querySelector(`[data-f=${f}]`);n&&n.focus();n&&n.select()}}});
+    $('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-bin]');if(!b)return;const i=+b.dataset.bin;S.bin=S.bin===i?null:i;updateDerived();fillTable()});
+    $('#hchips').addEventListener('click',e=>{if(e.target.closest('[data-clearbin]')){S.bin=null;updateDerived();fillTable()}});
+    $('#save').onclick=doSave;$('#undo').onclick=()=>{students.forEach((s,i)=>{s.cur=saved[i].cur;s.exam=saved[i].exam;delete s._cur;delete s._exam});fillTable();updateDerived();toast('Зміни скасовано')};
+  }
+  if(S.screen==='report'){
+    $('#rg').onchange=e=>{S.rep.group=e.target.value;fillReport()};$('#rs').onchange=e=>{S.rep.subj=+e.target.value;fillReport()};
+    $$('[name=rm]').forEach(r=>r.onchange=()=>{S.rep.mode=r.value;fillReport()});
+    $('#th').oninput=e=>{S.rep.th=+e.target.value;$('#thv').textContent=S.rep.th;fillReport()};
+    $('#mk').onclick=()=>toast('Звіт сформовано: '+$('#rk1').textContent+' студентів');
+    $$('[data-exp]').forEach(b=>b.onclick=()=>toast('Звіт експортовано у '+b.dataset.exp));
+  }
+}
+function doSave(){if($('#save').disabled)return;saved=students.map(s=>({cur:s.cur,exam:s.exam}));const n=new Date();S.savedAt=pad(n.getHours())+':'+pad(n.getMinutes());updateDerived();toast('Оцінки збережено')}
+/* global */
+$('#logo').onclick=()=>{if(S.screen!=='login')go('home')};
+$('#logout').onclick=()=>go('login');
+$('#helpbtn').onclick=()=>{$('#helpbody').innerHTML=Help();$('#drawer').classList.add('open')};
+$('#closehelp').onclick=()=>$('#drawer').classList.remove('open');
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&S.screen==='journal'){e.preventDefault();doSave()}
+  if(e.key==='/'&&S.screen==='journal'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}
+  if(e.key==='Escape')$('#drawer').classList.remove('open');
+});
+window.__S=S;window.__students=students;
+render();
+})();
+</script>
